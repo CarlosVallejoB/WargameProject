@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Theme" path="res://scenes/main/main_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/battlefield/hex_board_view.gd" id="2_board_view"]
+[ext_resource type="Texture2D" path="res://fondo.jpg" id="3_background"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -9,30 +11,74 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("1_theme")
+script = ExtResource("1_main")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = false
+
+[node name="BackdropLayer" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Backdrop" type="ColorRect" parent="BackdropLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.11, 0.13, 0.16, 1)
+
+[node name="BattlefieldBackground" type="TextureRect" parent="."]
+anchors_preset = 0
+mouse_filter = 2
+texture = ExtResource("3_background")
+stretch_mode = 6
+
+[node name="HexBoardView" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.12, 0.14, 0.17, 1)
+mouse_filter = 0
+script = ExtResource("2_board_view")
 
-[node name="StatusLabel" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -30.0
-offset_right = 300.0
-offset_bottom = 30.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "Proyecto iniciado correctamente"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="DebugLayer" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="DebugPanel" type="PanelContainer" parent="DebugLayer"]
+anchors_preset = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 320.0
+offset_bottom = 164.0
+mouse_filter = 2
+
+[node name="DebugMargin" type="MarginContainer" parent="DebugLayer/DebugPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="DebugRows" type="VBoxContainer" parent="DebugLayer/DebugPanel/DebugMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="DebugLayer/DebugPanel/DebugMargin/DebugRows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Depuración del tablero"
+
+[node name="SelectedLabel" type="Label" parent="DebugLayer/DebugPanel/DebugMargin/DebugRows"]
+layout_mode = 2
+text = "Seleccionada: —"
+
+[node name="HoveredLabel" type="Label" parent="DebugLayer/DebugPanel/DebugMargin/DebugRows"]
+layout_mode = 2
+text = "Cursor: —"
+
+[node name="DistanceLabel" type="Label" parent="DebugLayer/DebugPanel/DebugMargin/DebugRows"]
+layout_mode = 2
+text = "Distancia: —"

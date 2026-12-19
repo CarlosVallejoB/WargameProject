@@ -1,25 +1,44 @@
 # Diseño técnico inicial
 
-## Objetivo
+## Propósito y fuente de diseño
 
-Mantener una base pequeña para desarrollo individual. La lógica del juego residirá en scripts y recursos de datos; las escenas se ocuparán de presentar el estado y recibir interacción. Esta separación permitirá incorporar una capa de transporte online en el futuro sin vincular las reglas a la interfaz.
+Este documento describe límites y responsabilidades técnicas iniciales para el proyecto individual en Godot 4.6.3 con GDScript. Las reglas y el contenido de juego se rigen por [GDD.md](GDD.md); este diseño no los redefine. La secuencia de trabajo está en [ROADMAP.md](ROADMAP.md) y el seguimiento técnico inicial en [TASKS.md](TASKS.md).
 
-## Organización prevista
+## Principios
 
-- `scenes/`: composición visual. `main/` contiene el punto de entrada; `battlefield/`, `ui/` y `units/` alojarán escenas de presentación cuando se definan.
-- `scripts/core/`: coordinación y tipos compartidos, solo si aparecen necesidades concretas.
-- `scripts/battlefield/`, `units/`, `combat/`, `turns/`, `missions/`, `armies/`: responsabilidades de lógica delimitadas por dominio. No implementadas todavía.
-- `scripts/ui/`: interacción y presentación, sin autoridad sobre las reglas.
-- `scripts/multiplayer/`: futura adaptación de la comunicación entre jugadores. El estado y las reglas deberán poder utilizarse localmente antes de añadir transporte.
-- `resources/`: definiciones de datos de unidades, armas, facciones, habilidades y misiones cuando el GDD las establezca.
-- `assets/`: contenido visual y sonoro.
-- `data/`: datos auxiliares de proyecto, según necesidades futuras.
-- `tests/`: verificaciones futuras.
+- **Separación entre lógica y presentación:** las escenas muestran el estado y recogen interacción; las reglas pueden resolverse sin depender de nodos visuales, animaciones o interfaz.
+- **Arquitectura modular:** agrupar responsabilidades por dominio con dependencias sencillas, evitando capas o abstracciones innecesarias para una persona.
+- **Datos independientes de lo visual:** las definiciones configurables de unidades y armas no deben depender de sus escenas, fichas o ilustraciones.
+- **Reglas independientes de la interfaz:** la interfaz solicita acciones y presenta resultados; la lógica valida y resuelve las reglas del GDD.
+- **Preparación para multijugador futuro:** procurar que el estado y las reglas no dependan del transporte, para permitir una futura capa de comunicación y sincronización.
+- **Sin networking en esta fase:** no se implementan conexiones, sincronización ni servicios online hasta la fase correspondiente del roadmap.
 
-## Límites iniciales
+## Responsabilidades previstas
 
-La escena principal es únicamente una pantalla de arranque. No existen tablero, entidades de juego, reglas, turnos, combate, facciones ni funciones de red.
+- `scenes/`: composición y presentación visual; las escenas de tablero, unidades e interfaz se incorporarán cuando corresponda.
+- `scripts/core/`: coordinación o tipos compartidos solo si una necesidad concreta lo justifica.
+- `scripts/battlefield/`: consultas y estado espacial del tablero según las reglas aprobadas.
+- `scripts/units/` y `resources/`: estado de partida y definiciones de contenido; los datos de unidad y arma permanecen separados de su representación.
+- `scripts/combat/`, `turns/`, `missions/`, `armies/`: responsabilidades de reglas delimitadas por sus dominios del GDD.
+- `scripts/ui/`: interacción y presentación, sin autoridad propia para decidir resultados de reglas.
+- `scripts/multiplayer/`: futura frontera de comunicación entre jugadores; permanece sin implementación.
+- `assets/`: contenido de presentación, como imágenes, fuentes y audio.
+- `data/` y `tests/`: datos auxiliares y verificaciones cuando se concreten necesidades.
 
-## Pendiente del GDD
+Las carpetas son una organización inicial, no una obligación de crear módulos vacíos ni sistemas anticipados.
 
-No se encontró un documento GDD en el repositorio. Deben confirmarse allí las reglas, el modelo de estado de partida, la autoridad de cada jugador, el formato de datos, el flujo de misiones, el contenido de facciones y unidades, y el protocolo o servicio de red. Este documento no les asigna valores ni comportamientos.
+## Tablero hexagonal del prototipo
+
+La primera implementación utiliza `HexGrid` para generar y almacenar una distribución rectangular configurable en filas y columnas, `HexGridLogic` para cálculos axiales puros, `HexBoardView` para dibujo e interacción, y `Main` para componer la vista y la interfaz temporal de depuración.
+
+La geometría provisional usa coordenadas axiales `(q, r)` con orientación pointy-top. Las filas rectangulares se convierten con el esquema odd-r (filas impares desplazadas media celda hacia la derecha). La separación visual se aplica al dibujo sin alterar coordenadas ni distancias. El tamaño de tablero, el radio de hexágono y la separación son parámetros editables del prototipo. Estas elecciones sirven para validar el tablero y se pueden cambiar; no fijan el tamaño definitivo del campo de batalla descrito como pendiente en GDD 8.1.
+
+La escena usa una `Camera2D` para navegar por la vista del tablero. Al iniciar, calcula el zoom que cabe dentro del área útil a partir del tamaño renderizado de las casillas y del tamaño actual del control, con margen configurable. Una capa de color neutro queda detrás del mundo, la textura del campo comparte el canvas y la transformación de cámara del tablero, y la interfaz se coloca en un `CanvasLayer` superior fijo al viewport. La textura cubre los límites del tablero conservando su proporción y no recibe entradas. El zoom se suaviza y se centra en el punto bajo el cursor; el botón derecho arrastrado desplaza la cámara.
+
+## Límites actuales
+
+El proyecto contiene una escena de arranque con un prototipo de tablero hexagonal seleccionable. No se implementan unidades, combate, turnos, misiones ni multijugador. Las características y fases de juego descritas por el GDD son objetivos de diseño, no capacidades ya construidas.
+
+## Decisiones técnicas pendientes
+
+El GDD deja abierto el uso de Godot Resources u otras estructuras para los datos. También quedan pendientes el modelo y propiedad del estado de partida, la representación final de escuadras, formato de persistencia, estrategia general de pruebas, autoridad y validación de acciones online, protocolo/transporte, servicios de conexión y recuperación ante desconexiones. La geometría odd-r y la conversión pointy-top implementadas son provisionales para el prototipo, no una decisión definitiva del diseño. Se decidirán los demás aspectos al llegar a las tareas pertinentes, respetando el GDD y sin añadir dependencias externas sin necesidad.

@@ -1,0 +1,135 @@
+extends Control
+
+## Ensambla la lógica del tablero, su vista y la interfaz temporal de depuración.
+
+@export var grid_columns: int = 30
+@export var grid_rows: int = 22
+@export_range(12.0, 64.0, 1.0) var hex_radius: float = 32.0
+@export_range(0.0, 8.0, 0.5) var visual_gap: float = 2.0
+@export_range(0.1, 1.0, 0.01) var fit_padding: float = 0.94
+@export_range(0.1, 1.0, 0.01) var min_zoom: float = 0.25
+@export_range(1.0, 5.0, 0.1) var max_zoom: float = 3.0
+@export_range(1.02, 1.5, 0.01) var zoom_step: float = 1.12
+@export_range(1.0, 24.0, 0.5) var zoom_smoothing: float = 12.0
+
+@onready var board_view: HexBoardView = $HexBoardView
+@onready var camera: Camera2D = $Camera2D
+@onready var battlefield_background: TextureRect = $BattlefieldBackground
+@onready var selected_label: Label = $DebugLayer/DebugPanel/DebugMargin/DebugRows/SelectedLabel
+@onready var hovered_label: Label = $DebugLayer/DebugPanel/DebugMargin/DebugRows/HoveredLabel
+@onready var distance_label: Label = $DebugLayer/DebugPanel/DebugMargin/DebugRows/DistanceLabel
+
+var grid: HexGrid
+var _fit_zoom: float = 1.0
+var _target_zoom: float = 1.0
+var _zoom_ratio: float = 1.0
+var _target_camera_position: Vector2 = Vector2.ZERO
+var _is_panning: bool = false
+
+
+func _ready() -> void:
+	grid = HexGrid.new()
+	grid.generate(grid_columns, grid_rows)
+	board_view.setup(grid, hex_radius, visual_gap)
+	board_view.cell_hover_changed.connect(_on_cell_hover_changed)
+	board_view.cell_selected.connect(_on_cell_selected)
+	_fit_camera_to_board()
+	_update_distance_label()
+	set_process(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and is_node_ready():
+		call_deferred("_fit_camera_to_board")
+
+
+func _process(delta: float) -> void:
+	var current_zoom := camera.zoom.x
+	var smoothing_weight := 1.0 - exp(-zoom_smoothing * delta)
+	var smoothed_zoom := lerpf(current_zoom, _target_zoom, smoothing_weight)
+	camera.zoom = Vector2.ONE * smoothed_zoom
+	camera.position = camera.position.lerp(_target_camera_position, smoothing_weight)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			_zoom_toward_mouse(_target_zoom * zoom_step)
+			get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			_zoom_toward_mouse(_target_zoom / zoom_step)
+			get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			_is_panning = event.pressed
+			_target_camera_position = camera.position
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and _is_panning:
+		var zoom_value := maxf(camera.zoom.x, 0.001)
+		var pan_delta: Vector2 = event.relative / zoom_value
+		camera.position -= pan_delta
+		_target_camera_position -= pan_delta
+
+
+func _fit_camera_to_board() -> void:
+	if board_view == null or camera == null or board_view.grid == null:
+		return
+	var board_size := board_view.get_board_pixel_size()
+	var available_size := board_view.size * fit_padding
+	if board_size.x <= 0.0 or board_size.y <= 0.0:
+		return
+	_fit_zoom = minf(available_size.x / board_size.x, available_size.y / board_size.y)
+	_fit_zoom = maxf(_fit_zoom, 0.001)
+	_update_battlefield_background(board_size)
+	var lower_limit := minf(min_zoom, _fit_zoom)
+	_target_zoom = clampf(_fit_zoom * _zoom_ratio, lower_limit, max_zoom)
+	camera.position = board_view.get_board_center()
+	_target_camera_position = camera.position
+	camera.zoom = Vector2.ONE * _target_zoom
+
+
+func _update_battlefield_background(board_size: Vector2) -> void:
+	battlefield_background.size = board_size
+	battlefield_background.position = board_view.get_board_center() - board_size * 0.5
+
+
+func _set_target_zoom(value: float) -> void:
+	var lower_limit := minf(min_zoom, _fit_zoom)
+	_target_zoom = clampf(value, lower_limit, max_zoom)
+	_zoom_ratio = _target_zoom / maxf(_fit_zoom, 0.001)
+
+
+func _zoom_toward_mouse(value: float) -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var pointer_offset := get_viewport().get_mouse_position() - viewport_size * 0.5
+	var current_zoom := maxf(camera.zoom.x, 0.001)
+	var world_point_under_mouse := camera.position + pointer_offset / current_zoom
+	_set_target_zoom(value)
+	_target_camera_position = world_point_under_mouse - pointer_offset / _target_zoom
+
+
+func get_fit_zoom_for_size(viewport_size: Vector2) -> float:
+	var board_size := board_view.get_board_pixel_size()
+	if board_size.x <= 0.0 or board_size.y <= 0.0:
+		return 1.0
+	return minf(viewport_size.x * fit_padding / board_size.x, viewport_size.y * fit_padding / board_size.y)
+
+
+func _on_cell_hover_changed(coordinates: Vector2i, is_over_cell: bool) -> void:
+	if is_over_cell:
+		hovered_label.text = "Cursor: (q: %d, r: %d)" % [coordinates.x, coordinates.y]
+	else:
+		hovered_label.text = "Cursor: —"
+	_update_distance_label()
+
+
+func _on_cell_selected(coordinates: Vector2i) -> void:
+	selected_label.text = "Seleccionada: (q: %d, r: %d)" % [coordinates.x, coordinates.y]
+	_update_distance_label()
+
+
+func _update_distance_label() -> void:
+	if board_view.has_selected_cell and board_view.has_hovered_cell:
+		var distance := HexGridLogic.distance(board_view.selected_cell, board_view.hovered_cell)
+		distance_label.text = "Distancia: %d" % distance
+	else:
+		distance_label.text = "Distancia: —"

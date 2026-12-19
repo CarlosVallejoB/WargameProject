@@ -24,6 +24,14 @@ La escena inicial muestra un fondo neutro y el mensaje «Proyecto iniciado corre
 - `tests/`: espacio para validaciones futuras.
 - `docs/`: documentación técnica y planificación.
 
+## Documentación principal
+
+- [GDD](docs/GDD.md): decisiones de diseño aprobadas, propuestas y pendientes.
+- [Diseño técnico](docs/TECHNICAL_DESIGN.md): arquitectura y decisiones técnicas pendientes.
+- [Roadmap](docs/ROADMAP.md): fases y estado de los sprints.
+- [Tareas técnicas](docs/TASKS.md): seguimiento detallado de Sprint 0 y Sprint 1.
+- [Changelog](docs/CHANGELOG.md): registro de cambios documentales y de preparación.
+
 ## Validación
 
 La verificación headless debe ejecutarse desde esta carpeta con `godot --headless --path . --editor --quit` y `godot --headless --path . --quit`. Ambos comandos requieren que Godot esté disponible en `PATH`. En esta preparación no se encontró un ejecutable `godot` en `PATH`, por lo que queda pendiente ejecutarlos en un entorno con Godot 4.6.3 instalado.
