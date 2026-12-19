@@ -1,0 +1,17 @@
+# Godot 4: caché e importaciones generadas localmente
+.godot/
+
+# Exportaciones generadas
+/build/
+/dist/
+/android/
+
+# Archivos de sistema y editor
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+
+# Configuración local del editor (si se añadiera en el futuro)
+.vscode/
+.idea/
