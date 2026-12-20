@@ -5,6 +5,7 @@ extends Control
 
 signal cell_hover_changed(coordinates: Vector2i, is_over_cell: bool)
 signal cell_selected(coordinates: Vector2i)
+signal model_selected(model_id: String)
 
 const CELL_FILL := Color(0.20, 0.24, 0.29, 0.0)
 const CELL_HOVER := Color(0.29, 0.62, 0.82, 0.26)
@@ -19,6 +20,11 @@ var selected_cell: Vector2i
 var has_hovered_cell: bool = false
 var has_selected_cell: bool = false
 var _grid_origin: Vector2 = Vector2.ZERO
+var preview_cells: Array[Vector2i] = []
+var preview_is_valid: bool = false
+var model_manager: UnitManager
+var selected_unit_id: String = ""
+var _token_views: Dictionary = {}
 
 
 func setup(new_grid: HexGrid, new_hex_radius: float, new_visual_gap: float) -> void:
@@ -61,6 +67,11 @@ func _gui_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			_update_hover(event.position)
 			if has_hovered_cell:
+				var clicked_model := _model_at_position(event.position)
+				if clicked_model != null:
+					model_selected.emit(clicked_model.model_id)
+					accept_event()
+					return
 				selected_cell = hovered_cell
 				has_selected_cell = true
 				cell_selected.emit(selected_cell)
@@ -86,6 +97,56 @@ func _draw() -> void:
 		var outline := polygon.duplicate()
 		outline.append(polygon[0])
 		draw_polyline(outline, CELL_OUTLINE, 1.5, true)
+	for coordinates in preview_cells:
+		if not grid.contains(coordinates):
+			continue
+		var center := _grid_origin + HexGridLogic.axial_to_pixel(coordinates, hex_radius)
+		var polygon := PackedVector2Array()
+		for corner in corners:
+			polygon.append(center + corner)
+		draw_colored_polygon(polygon, Color(0.2, 0.85, 0.35, 0.35) if preview_is_valid else Color(0.9, 0.2, 0.18, 0.4))
+
+
+func set_deployment_preview(cells: Array[Vector2i], is_valid: bool) -> void:
+	preview_cells = cells.duplicate()
+	preview_is_valid = is_valid
+	queue_redraw()
+
+
+func refresh_models(manager: UnitManager, highlighted_unit_id: String = "") -> void:
+	model_manager = manager
+	selected_unit_id = highlighted_unit_id
+	for child in get_children():
+		if child is ModelTokenView:
+			remove_child(child)
+			child.queue_free()
+	_token_views.clear()
+	if manager == null:
+		return
+	for model in manager.get_all_models():
+		var unit := manager.get_unit(model.owner_unit_id)
+		if unit == null:
+			continue
+		var token := ModelTokenView.new()
+		add_child(token)
+		token.setup(model, unit.texture, hex_radius * 0.66, highlighted_unit_id == model.owner_unit_id)
+		token.position = _grid_origin + HexGridLogic.axial_to_pixel(model.coordinates, hex_radius)
+		_token_views[model.model_id] = token
+
+
+func _model_at_position(local_position: Vector2) -> ModelData:
+	var closest: ModelData
+	var threshold := hex_radius * 0.55
+	var best_distance := threshold
+	if model_manager == null:
+		return null
+	for model in model_manager.get_all_models():
+		var point := _grid_origin + HexGridLogic.axial_to_pixel(model.coordinates, hex_radius)
+		var distance := local_position.distance_to(point)
+		if distance <= best_distance:
+			closest = model
+			best_distance = distance
+	return closest
 
 
 func _update_grid_origin() -> void:

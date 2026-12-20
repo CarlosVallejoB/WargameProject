@@ -23,7 +23,7 @@ Los estados indican el avance documental/técnico conocido en esta revisión; «
 |---|---|---|---|
 | 0 — Preparación del proyecto | Establecer una base ordenada para el desarrollo. | Estructura inicial, proyecto Godot y escena de arranque, reglas de Git documentadas y documentación normalizada. | En validación |
 | 1 — Tablero hexagonal | Prototipar el tablero hexagonal como base espacial. | Representación de coordenadas, generación del tablero, visualización, selección de casillas y cálculo de distancias. | En validación |
-| 2 — Representación de unidades y miniaturas | Definir y prototipar la representación visual de unidades. | Presentación de miniaturas compatible con fichas de datos y el tablero; validar la opción preferida en el GDD. | Pendiente |
+| 2 — Representación de unidades y miniaturas | Prototipar despliegue y selección de unidades con recursos temporales. | HUD de despliegue, validación de posiciones, fichas individuales y selección por unidad. | En validación |
 | 3 — Movimiento | Prototipar desplazamientos y validación de destinos. | Cálculo y presentación de movimiento conforme al atributo MOV y a las restricciones que se definan. | Pendiente |
 | 4 — Formación, terreno y línea de visión | Probar las relaciones espaciales que condicionan despliegue y ataques. | Representación de formaciones y terreno; consultas de ocupación y línea de visión conforme al GDD. | Pendiente |
 | 5 — Sistema de combate | Implementar la resolución lógica de ataques definida por el GDD. | Resolución separada de presentación para impacto, herida y salvación; resultados consultables. | Pendiente |

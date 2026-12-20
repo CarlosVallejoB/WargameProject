@@ -1,0 +1,40 @@
+extends SceneTree
+
+## Pruebas de validación de despliegue aisladas de la interfaz.
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var grid := HexGrid.new()
+	grid.generate(30, 22)
+	assert(grid.get_cell_count() == 660)
+	var deployer := DeploymentManager.new()
+	var manager := UnitManager.new(deployer)
+	var character := UnitData.new("character", "Personaje", null, 1)
+	var squad := UnitData.new("squad", "Escuadra", null, 3)
+	assert(manager.register_unit(character))
+	assert(manager.register_unit(squad))
+	var anchor: Vector2i = grid.cells[300]
+	var plan := deployer.plan_deployment(squad, anchor, grid, manager.occupied_cells)
+	assert(plan.size() == 3)
+	assert(deployer.plan_deployment(squad, anchor, grid, manager.occupied_cells) == plan)
+	assert(manager.deploy("squad", anchor, grid))
+	assert(manager.get_all_models().size() == 3)
+	assert(not manager.deploy("squad", anchor, grid))
+	assert(not manager.deploy("character", anchor, grid))
+	assert(manager.get_all_models().size() == 3)
+	var edge: Vector2i = grid.cells[0]
+	var blocked := {}
+	blocked[edge] = manager.get_all_models()[0]
+	for neighbor in HexGridLogic.neighbors(edge):
+		if grid.contains(neighbor):
+			blocked[neighbor] = manager.get_all_models()[0]
+	var failed_plan := deployer.plan_deployment(UnitData.new("blocked", "Bloqueada", null, 3), edge, grid, blocked)
+	assert(failed_plan.is_empty())
+	assert(manager.get_all_models().size() == 3)
+	var outside_plan := deployer.plan_deployment(character, Vector2i(999, 999), grid, manager.occupied_cells)
+	assert(outside_plan.is_empty())
+	print("Deployment tests passed")
+	quit()

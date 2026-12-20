@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## Sprint 2 — En validación
+
+- Añadidos datos mínimos de unidad y miniatura, planificación de despliegue atómico y selección de unidad.
+- Añadido HUD inferior fijo, previsualización y fichas circulares usando las imágenes proporcionadas.
+- Añadida una prueba automatizada inicial de la lógica de despliegue.
+- Sin cambios en GDD ni implementación de movimiento, combate o networking.
+
 ## Preparación inicial del proyecto
 
 - Se configuró la escena principal y una resolución base de 1920 × 1080.

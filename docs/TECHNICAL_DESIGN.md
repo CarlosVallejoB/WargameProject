@@ -27,6 +27,12 @@ Este documento describe límites y responsabilidades técnicas iniciales para el
 
 Las carpetas son una organización inicial, no una obligación de crear módulos vacíos ni sistemas anticipados.
 
+## Prototipo de despliegue y selección (Sprint 2)
+
+`UnitData` y `ModelData` representan, respectivamente, unidades y miniaturas individuales con coordenadas propias. `DeploymentManager` calcula planes completos de despliegue y no muta estado; `UnitManager` valida el plan y aplica la creación de modelos y ocupación de casillas de forma atómica. `SelectionManager` conserva la unidad seleccionada. `HexBoardView` dibuja el tablero, las previsualizaciones y las fichas, y detecta clics; `BattleHUD` recoge la selección de despliegue y presenta el estado. `Main` conecta las señales y conduce la fase de prototipo.
+
+Las dos imágenes proporcionadas se cargan como recursos temporales para probar el flujo solicitado. Este prototipo admite un modelo o tres modelos, con posiciones vecinas libres para la escuadra. No define el despliegue final del juego ni resuelve las decisiones que siguen pendientes en el GDD. No se implementó networking.
+
 ## Tablero hexagonal del prototipo
 
 La primera implementación utiliza `HexGrid` para generar y almacenar una distribución rectangular configurable en filas y columnas, `HexGridLogic` para cálculos axiales puros, `HexBoardView` para dibujo e interacción, y `Main` para componer la vista y la interfaz temporal de depuración.
@@ -37,7 +43,7 @@ La escena usa una `Camera2D` para navegar por la vista del tablero. Al iniciar, 
 
 ## Límites actuales
 
-El proyecto contiene una escena de arranque con un prototipo de tablero hexagonal seleccionable. No se implementan unidades, combate, turnos, misiones ni multijugador. Las características y fases de juego descritas por el GDD son objetivos de diseño, no capacidades ya construidas.
+El proyecto contiene un prototipo de tablero con despliegue y selección temporal de dos unidades de prueba. No se implementan movimiento, combate, turnos completos, misiones ni multijugador. Las características y fases de juego descritas por el GDD son objetivos de diseño, no capacidades ya construidas.
 
 ## Decisiones técnicas pendientes
 

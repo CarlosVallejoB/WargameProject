@@ -18,6 +18,7 @@ extends Control
 @onready var selected_label: Label = $DebugLayer/DebugPanel/DebugMargin/DebugRows/SelectedLabel
 @onready var hovered_label: Label = $DebugLayer/DebugPanel/DebugMargin/DebugRows/HoveredLabel
 @onready var distance_label: Label = $DebugLayer/DebugPanel/DebugMargin/DebugRows/DistanceLabel
+@onready var battle_hud: BattleHUD = $DebugLayer/BattleHUD
 
 var grid: HexGrid
 var _fit_zoom: float = 1.0
@@ -25,6 +26,9 @@ var _target_zoom: float = 1.0
 var _zoom_ratio: float = 1.0
 var _target_camera_position: Vector2 = Vector2.ZERO
 var _is_panning: bool = false
+var unit_manager: UnitManager
+var selection_manager: SelectionManager
+var deployment_phase: bool = true
 
 
 func _ready() -> void:
@@ -33,6 +37,15 @@ func _ready() -> void:
 	board_view.setup(grid, hex_radius, visual_gap)
 	board_view.cell_hover_changed.connect(_on_cell_hover_changed)
 	board_view.cell_selected.connect(_on_cell_selected)
+	board_view.model_selected.connect(_on_model_selected)
+	var deployment_manager := DeploymentManager.new()
+	unit_manager = UnitManager.new(deployment_manager)
+	selection_manager = SelectionManager.new()
+	unit_manager.register_unit(UnitData.new("character", "Personaje", load("res://Marneus_Calgar_1.jpg"), 1))
+	unit_manager.register_unit(UnitData.new("infantry_squad", "Escuadra de infantería", load("res://Unidad_Intercesores_3.png"), 3))
+	battle_hud.configure(unit_manager)
+	battle_hud.deploy_unit_requested.connect(_on_deploy_unit_requested)
+	board_view.refresh_models(unit_manager)
 	_fit_camera_to_board()
 	_update_distance_label()
 	set_process(true)
@@ -52,6 +65,10 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if battle_hud.is_pointer_over_hud(get_viewport().get_mouse_position()):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+			_is_panning = false
+		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			_zoom_toward_mouse(_target_zoom * zoom_step)
@@ -119,12 +136,53 @@ func _on_cell_hover_changed(coordinates: Vector2i, is_over_cell: bool) -> void:
 		hovered_label.text = "Cursor: (q: %d, r: %d)" % [coordinates.x, coordinates.y]
 	else:
 		hovered_label.text = "Cursor: —"
+	if deployment_phase and not battle_hud.selected_deploy_unit_id.is_empty() and is_over_cell:
+		var unit := unit_manager.get_unit(battle_hud.selected_deploy_unit_id)
+		var preview := unit_manager.deployment_manager.plan_deployment(unit, coordinates, grid, unit_manager.occupied_cells)
+		board_view.set_deployment_preview(preview if preview.size() == unit.model_count else [coordinates], preview.size() == unit.model_count)
+	else:
+		board_view.set_deployment_preview([], false)
 	_update_distance_label()
 
 
 func _on_cell_selected(coordinates: Vector2i) -> void:
 	selected_label.text = "Seleccionada: (q: %d, r: %d)" % [coordinates.x, coordinates.y]
+	if deployment_phase:
+		if battle_hud.selected_deploy_unit_id.is_empty():
+			battle_hud.set_message("Selecciona una unidad del HUD antes de elegir una casilla.")
+			return
+		if unit_manager.deploy(battle_hud.selected_deploy_unit_id, coordinates, grid):
+			battle_hud.set_message("")
+			board_view.set_deployment_preview([], false)
+			board_view.refresh_models(unit_manager)
+			battle_hud.selected_deploy_unit_id = ""
+			if unit_manager.get_available_units().is_empty():
+				deployment_phase = false
+				battle_hud.set_phase("selection")
+			else:
+				battle_hud.refresh()
+		else:
+			battle_hud.set_message(unit_manager.last_error)
+	else:
+		selection_manager.clear()
+		board_view.refresh_models(unit_manager)
+		battle_hud.set_phase("selection")
 	_update_distance_label()
+
+
+func _on_deploy_unit_requested(unit_id: String) -> void:
+	if not deployment_phase:
+		return
+	board_view.set_deployment_preview([], false)
+
+
+func _on_model_selected(model_id: String) -> void:
+	if deployment_phase:
+		battle_hud.set_message("La casilla ya está ocupada.")
+		return
+	if selection_manager.select_model(model_id, unit_manager):
+		board_view.refresh_models(unit_manager, selection_manager.selected_unit_id)
+		battle_hud.set_phase("selection", selection_manager.selected_unit_id)
 
 
 func _update_distance_label() -> void:

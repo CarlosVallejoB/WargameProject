@@ -151,3 +151,68 @@ Copiar este bloque por tarea. Los criterios deben ser comprobables y derivarse d
   - [x] El panel de depuración queda en un CanvasLayer independiente de la cámara.
   - [ ] Validar 660 casillas, navegación y selección en Godot a 1920 × 1080 y 2560 × 1440.
 - Observaciones: La vista se mantiene en validación hasta completar la prueba visual a ambas resoluciones.
+
+## Sprint 2 — Primera fase de despliegue y selección
+
+### S2-001 — Modelar unidades y miniaturas
+
+- Sprint asociado: Sprint 2
+- Identificador de tarea: S2-001
+- Descripción: Añadir datos mínimos separados para unidad y miniatura individual.
+- Prioridad: Alta
+- Estado: En validación
+- Criterios de aceptación:
+  - [x] Unidad y miniatura tienen identificadores y datos independientes.
+  - [x] Cada miniatura conserva su propietaria y coordenada axial.
+- Observaciones: Datos temporales; no incluyen atributos, heridas ni reglas definitivas.
+
+### S2-002 — Implementar despliegue atómico
+
+- Sprint asociado: Sprint 2
+- Identificador de tarea: S2-002
+- Descripción: Planificar y desplegar personaje individual y escuadra de tres miniaturas.
+- Prioridad: Alta
+- Estado: En validación
+- Criterios de aceptación:
+  - [x] Rechaza casillas fuera del tablero, ocupadas y unidades ya desplegadas.
+  - [x] La escuadra usa posiciones vecinas libres y el plan es determinista.
+  - [x] Los fallos no crean miniaturas parciales.
+- Observaciones: Flujo de prototipo especificado para Sprint 2; las reglas definitivas de despliegue siguen pendientes en GDD.
+
+### S2-003 — Crear HUD y vista de miniaturas
+
+- Sprint asociado: Sprint 2
+- Identificador de tarea: S2-003
+- Descripción: Mostrar unidades disponibles y fichas visuales sobre el tablero.
+- Prioridad: Alta
+- Estado: En validación
+- Criterios de aceptación:
+  - [x] HUD está en CanvasLayer y no comparte el zoom/desplazamiento de la cámara.
+  - [x] Fichas usan los recursos proporcionados y tienen contorno/estado seleccionado.
+  - [ ] Verificar visualmente presentación y legibilidad en Godot.
+- Observaciones: Presentación provisional para las imágenes existentes.
+
+### S2-004 — Seleccionar unidad desplegada
+
+- Sprint asociado: Sprint 2
+- Identificador de tarea: S2-004
+- Descripción: Cambiar a fase de selección tras desplegar ambas unidades y seleccionar por miniatura.
+- Prioridad: Media
+- Estado: En validación
+- Criterios de aceptación:
+  - [x] El clic en una miniatura selecciona toda su unidad.
+  - [x] El clic en una casilla vacía elimina la selección.
+  - [ ] Verificar selección y actualización del HUD en Godot.
+- Observaciones: No incluye movimiento ni combate.
+
+### S2-005 — Probar lógica de despliegue
+
+- Sprint asociado: Sprint 2
+- Identificador de tarea: S2-005
+- Descripción: Añadir pruebas automatizadas de las validaciones de despliegue.
+- Prioridad: Alta
+- Estado: En validación
+- Criterios de aceptación:
+  - [x] Prueba dimensiones, determinismo, ocupación, límites y despliegue único.
+  - [ ] Ejecutar pruebas en Godot 4.6.3 y registrar resultado.
+- Observaciones: La validación visual queda pendiente de disponer de una sesión interactiva de Godot.
