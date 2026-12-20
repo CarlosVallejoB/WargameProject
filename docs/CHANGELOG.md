@@ -7,6 +7,11 @@
 - Añadida una prueba automatizada inicial de la lógica de despliegue.
 - Sin cambios en GDD ni implementación de movimiento, combate o networking.
 
+## Corrección de fichas — Sprint 2
+
+- Se crea el nodo `Sprite2D` de cada ficha antes de asignar su textura, evitando el error de nodo inexistente al completar un despliegue.
+- Se añadió una comprobación automatizada para verificar la existencia del sprite y la asignación de textura.
+
 ## Preparación inicial del proyecto
 
 - Se configuró la escena principal y una resolución base de 1920 × 1080.

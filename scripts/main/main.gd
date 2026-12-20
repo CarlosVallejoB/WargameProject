@@ -170,7 +170,7 @@ func _on_cell_selected(coordinates: Vector2i) -> void:
 	_update_distance_label()
 
 
-func _on_deploy_unit_requested(unit_id: String) -> void:
+func _on_deploy_unit_requested(_unit_id: String) -> void:
 	if not deployment_phase:
 		return
 	board_view.set_deployment_preview([], false)

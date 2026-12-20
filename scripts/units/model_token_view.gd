@@ -3,7 +3,7 @@ extends Node2D
 
 ## Presenta una miniatura circular sin almacenar reglas de unidad.
 
-@onready var sprite: Sprite2D = $Sprite2D
+var sprite: Sprite2D
 
 var model_id: String = ""
 var owner_unit_id: String = ""
@@ -12,7 +12,16 @@ var token_radius: float = 20.0
 var is_selected: bool = false
 
 
+func _init() -> void:
+	sprite = Sprite2D.new()
+	sprite.name = "Sprite2D"
+	add_child(sprite)
+
+
 func setup(model: ModelData, texture: Texture2D, new_radius: float, selected: bool) -> void:
+	if model == null or texture == null:
+		push_error("No se puede crear una ficha sin datos de miniatura e imagen.")
+		return
 	model_id = model.model_id
 	owner_unit_id = model.owner_unit_id
 	coordinates = model.coordinates

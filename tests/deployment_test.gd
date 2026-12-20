@@ -8,6 +8,12 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var grid := HexGrid.new()
+	var token_view := ModelTokenView.new()
+	assert(token_view.get_node_or_null("Sprite2D") is Sprite2D)
+	var token_data := ModelData.new("token_test", "character", Vector2i.ZERO)
+	token_view.setup(token_data, load("res://Marneus_Calgar_1.jpg"), 20.0, false)
+	assert(token_view.sprite.texture != null)
+	token_view.free()
 	grid.generate(30, 22)
 	assert(grid.get_cell_count() == 660)
 	var deployer := DeploymentManager.new()
