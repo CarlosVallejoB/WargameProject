@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bq8vf01s6hh6b"
-path="res://.godot/imported/Marneus_Calgar_1.jpg-66f6de1394540a16b8a61f4c4920cf95.ctex"
+uid="uid://b6ckfu3bi7isb"
+path="res://.godot/imported/intercesores.png-cb6cfcfa4c5457b5b630b911c784377c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Marneus_Calgar_1.jpg"
-dest_files=["res://.godot/imported/Marneus_Calgar_1.jpg-66f6de1394540a16b8a61f4c4920cf95.ctex"]
+source_file="res://assets/images/units/infantry_squad/intercesores.png"
+dest_files=["res://.godot/imported/intercesores.png-cb6cfcfa4c5457b5b630b911c784377c.ctex"]
 
 [params]
 

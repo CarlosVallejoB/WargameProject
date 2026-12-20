@@ -11,15 +11,15 @@ func _run() -> void:
 	var token_view := ModelTokenView.new()
 	assert(token_view.get_node_or_null("Sprite2D") is Sprite2D)
 	var token_data := ModelData.new("token_test", "character", Vector2i.ZERO)
-	token_view.setup(token_data, load("res://Marneus_Calgar_1.jpg"), 20.0, false)
+	token_view.setup(token_data, load("res://assets/images/units/character/marneus_calgar.jpg"), 20.0, false)
 	assert(token_view.sprite.texture != null)
 	token_view.free()
 	grid.generate(30, 22)
 	assert(grid.get_cell_count() == 660)
 	var deployer := DeploymentManager.new()
 	var manager := UnitManager.new(deployer)
-	var character := UnitData.new("character", "Personaje", null, 1)
-	var squad := UnitData.new("squad", "Escuadra", null, 3)
+	var character := UnitData.new(UnitDefinition.new("character", "Personaje", null, 1, 4))
+	var squad := UnitData.new(UnitDefinition.new("squad", "Escuadra", null, 3, 4))
 	assert(manager.register_unit(character))
 	assert(manager.register_unit(squad))
 	var anchor: Vector2i = grid.cells[300]
@@ -37,7 +37,7 @@ func _run() -> void:
 	for neighbor in HexGridLogic.neighbors(edge):
 		if grid.contains(neighbor):
 			blocked[neighbor] = manager.get_all_models()[0]
-	var failed_plan := deployer.plan_deployment(UnitData.new("blocked", "Bloqueada", null, 3), edge, grid, blocked)
+	var failed_plan := deployer.plan_deployment(UnitData.new(UnitDefinition.new("blocked", "Bloqueada", null, 3, 4)), edge, grid, blocked)
 	assert(failed_plan.is_empty())
 	assert(manager.get_all_models().size() == 3)
 	var outside_plan := deployer.plan_deployment(character, Vector2i(999, 999), grid, manager.occupied_cells)

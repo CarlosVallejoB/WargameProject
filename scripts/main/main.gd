@@ -29,6 +29,8 @@ var _is_panning: bool = false
 var unit_manager: UnitManager
 var selection_manager: SelectionManager
 var deployment_phase: bool = true
+var movement_manager: MovementManager
+var active_model_id: String = ""
 
 
 func _ready() -> void:
@@ -41,10 +43,11 @@ func _ready() -> void:
 	var deployment_manager := DeploymentManager.new()
 	unit_manager = UnitManager.new(deployment_manager)
 	selection_manager = SelectionManager.new()
-	unit_manager.register_unit(UnitData.new("character", "Personaje", load("res://Marneus_Calgar_1.jpg"), 1))
-	unit_manager.register_unit(UnitData.new("infantry_squad", "Escuadra de infantería", load("res://Unidad_Intercesores_3.png"), 3))
+	unit_manager.register_unit(UnitData.new(UnitDefinition.new("character", "Marneus Calgar", load("res://assets/images/units/character/marneus_calgar.jpg"), 1, 4)))
+	unit_manager.register_unit(UnitData.new(UnitDefinition.new("infantry_squad", "Intercesores", load("res://assets/images/units/infantry_squad/intercesores.png"), 3, 4)))
 	battle_hud.configure(unit_manager)
 	battle_hud.deploy_unit_requested.connect(_on_deploy_unit_requested)
+	battle_hud.confirm_movement_requested.connect(_on_confirm_movement_requested)
 	board_view.refresh_models(unit_manager)
 	_fit_camera_to_board()
 	_update_distance_label()
@@ -65,6 +68,18 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not deployment_phase:
+		selection_manager.clear()
+		active_model_id = ""
+		board_view.active_model_id = ""
+		board_view.set_deployment_preview([], false)
+		board_view.set_path_preview([], false)
+		board_view.refresh_models(unit_manager)
+		battle_hud.set_phase("movement")
+		battle_hud.set_active_model("")
+		battle_hud.set_message("")
+		get_viewport().set_input_as_handled()
+		return
 	if battle_hud.is_pointer_over_hud(get_viewport().get_mouse_position()):
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 			_is_panning = false
@@ -140,8 +155,15 @@ func _on_cell_hover_changed(coordinates: Vector2i, is_over_cell: bool) -> void:
 		var unit := unit_manager.get_unit(battle_hud.selected_deploy_unit_id)
 		var preview := unit_manager.deployment_manager.plan_deployment(unit, coordinates, grid, unit_manager.occupied_cells)
 		board_view.set_deployment_preview(preview if preview.size() == unit.model_count else [coordinates], preview.size() == unit.model_count)
+	elif not deployment_phase and not active_model_id.is_empty() and is_over_cell and movement_manager != null:
+		var path := movement_manager.preview_path(active_model_id, coordinates)
+		var path_valid := not path.is_empty()
+		board_view.set_deployment_preview(path if path_valid else [coordinates], path_valid)
+		board_view.set_path_preview(path, path_valid)
+		battle_hud.set_active_model(active_model_id, maxi(path.size() - 1, 0))
 	else:
 		board_view.set_deployment_preview([], false)
+		board_view.set_path_preview([], false)
 	_update_distance_label()
 
 
@@ -158,15 +180,34 @@ func _on_cell_selected(coordinates: Vector2i) -> void:
 			battle_hud.selected_deploy_unit_id = ""
 			if unit_manager.get_available_units().is_empty():
 				deployment_phase = false
-				battle_hud.set_phase("selection")
+				movement_manager = MovementManager.new(grid, unit_manager)
+				battle_hud.set_phase("movement")
 			else:
 				battle_hud.refresh()
 		else:
 			battle_hud.set_message(unit_manager.last_error)
+	elif not active_model_id.is_empty() and movement_manager != null:
+		if movement_manager.plan_move(active_model_id, coordinates):
+			var path := movement_manager.preview_path(active_model_id, coordinates)
+			board_view.set_deployment_preview(path, true)
+			board_view.set_path_preview(path, true)
+			battle_hud.set_active_model(active_model_id, path.size() - 1)
+			battle_hud.set_message("")
+		else:
+			board_view.set_deployment_preview([coordinates], false)
+			board_view.set_path_preview([], false)
+			battle_hud.set_message(movement_manager.last_error)
+		board_view.refresh_models(unit_manager, selection_manager.selected_unit_id)
 	else:
 		selection_manager.clear()
+		active_model_id = ""
+		board_view.active_model_id = ""
+		board_view.set_deployment_preview([], false)
+		board_view.set_path_preview([], false)
 		board_view.refresh_models(unit_manager)
-		battle_hud.set_phase("selection")
+		battle_hud.set_phase("movement")
+		battle_hud.set_active_model("")
+		battle_hud.set_message("")
 	_update_distance_label()
 
 
@@ -180,9 +221,43 @@ func _on_model_selected(model_id: String) -> void:
 	if deployment_phase:
 		battle_hud.set_message("La casilla ya está ocupada.")
 		return
-	if selection_manager.select_model(model_id, unit_manager):
-		board_view.refresh_models(unit_manager, selection_manager.selected_unit_id)
-		battle_hud.set_phase("selection", selection_manager.selected_unit_id)
+	var model := unit_manager.get_model(model_id)
+	if model == null:
+		return
+	if active_model_id == model_id and movement_manager != null and model.movement_status == "planned":
+		if movement_manager.plan_move(model_id, model.movement_original):
+			board_view.set_deployment_preview([], false)
+			board_view.set_path_preview([], false)
+			board_view.refresh_models(unit_manager, selection_manager.selected_unit_id)
+			battle_hud.set_active_model(model_id, 0)
+		return
+	var was_same_unit := selection_manager.selected_unit_id == model.owner_unit_id
+	if not selection_manager.select_unit(model.owner_unit_id, unit_manager):
+		return
+	active_model_id = model_id if was_same_unit and not unit_manager.get_unit(model.owner_unit_id).movement_confirmed else ""
+	board_view.set_deployment_preview([], false)
+	board_view.set_path_preview([], false)
+	board_view.active_model_id = active_model_id
+	board_view.refresh_models(unit_manager, selection_manager.selected_unit_id)
+	battle_hud.set_phase("movement", selection_manager.selected_unit_id)
+	battle_hud.set_active_model(active_model_id)
+	battle_hud.set_message("Selecciona una miniatura de esta unidad." if active_model_id.is_empty() else "")
+
+
+func _on_confirm_movement_requested(unit_id: String) -> void:
+	if movement_manager == null:
+		return
+	if movement_manager.confirm_unit(unit_id):
+		active_model_id = ""
+		board_view.active_model_id = ""
+		board_view.set_deployment_preview([], false)
+		board_view.set_path_preview([], false)
+		board_view.refresh_models(unit_manager, unit_id)
+		battle_hud.set_phase("movement", unit_id)
+		battle_hud.set_active_model("")
+		battle_hud.set_message("Movimiento confirmado para esta unidad.")
+	else:
+		battle_hud.set_message(movement_manager.last_error)
 
 
 func _update_distance_label() -> void:

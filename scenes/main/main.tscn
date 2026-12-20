@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/main/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/battlefield/hex_board_view.gd" id="2_board_view"]
-[ext_resource type="Texture2D" path="res://fondo.jpg" id="3_background"]
+[ext_resource type="Texture2D" path="res://assets/images/backgrounds/battlefield.jpg" id="3_background"]
 [ext_resource type="Script" path="res://scripts/ui/battle_hud.gd" id="4_hud"]
 
 [node name="Main" type="Control"]

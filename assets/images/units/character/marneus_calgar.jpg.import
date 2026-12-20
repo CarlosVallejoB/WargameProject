@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://coa13wrb045d1"
-path="res://.godot/imported/Unidad_Intercesores_3.png-be2337c83a1ded43e9035df154d9b27a.ctex"
+uid="uid://xwx1xxuxiw88"
+path="res://.godot/imported/marneus_calgar.jpg-a112920305822827cb79a255ed2d9e46.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Unidad_Intercesores_3.png"
-dest_files=["res://.godot/imported/Unidad_Intercesores_3.png-be2337c83a1ded43e9035df154d9b27a.ctex"]
+source_file="res://assets/images/units/character/marneus_calgar.jpg"
+dest_files=["res://.godot/imported/marneus_calgar.jpg-a112920305822827cb79a255ed2d9e46.ctex"]
 
 [params]
 

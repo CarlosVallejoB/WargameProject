@@ -12,6 +12,13 @@
 - Se crea el nodo `Sprite2D` de cada ficha antes de asignar su textura, evitando el error de nodo inexistente al completar un despliegue.
 - Se añadió una comprobación automatizada para verificar la existencia del sprite y la asignación de textura.
 
+## Sprint 2 y Sprint 3 — En validación
+
+- Se añadieron fondos circulares blancos a las fichas, selección por coordenada ocupada y un fondo opaco para el HUD.
+- Se organizaron las imágenes en `assets/images/backgrounds/` y `assets/images/units/` con nombres legibles en el HUD.
+- Se incorporaron `UnitDefinition`, búsqueda BFS, planificación provisional por miniatura, visualización discontinua de rutas y confirmación atómica por unidad.
+- Se añadieron pruebas automatizadas para rutas, MOV, bloqueos, retargeting y confirmación. No se modificó el GDD ni se avanzó al Sprint 4.
+
 ## Preparación inicial del proyecto
 
 - Se configuró la escena principal y una resolución base de 1920 × 1080.

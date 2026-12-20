@@ -33,6 +33,10 @@ Las carpetas son una organización inicial, no una obligación de crear módulos
 
 Las dos imágenes proporcionadas se cargan como recursos temporales para probar el flujo solicitado. Este prototipo admite un modelo o tres modelos, con posiciones vecinas libres para la escuadra. No define el despliegue final del juego ni resuelve las decisiones que siguen pendientes en el GDD. No se implementó networking.
 
+## Prototipo de movimiento (Sprint 3)
+
+`UnitDefinition` contiene los datos estáticos configurables de una unidad; `UnitData` mantiene su estado de partida y referencias a miniaturas. `HexPathfinder` implementa BFS determinista sobre la cuadrícula, con un diccionario de casillas bloqueadas como frontera para futuras reglas de transitabilidad. `MovementManager` conserva posiciones originales, destinos provisionales y reservas por miniatura; al confirmar una unidad actualiza coordenadas y ocupación de forma atómica. `HexBoardView` dibuja la ruta discontinua y `BattleHUD` presenta MOV, estado de miniaturas y confirmación. MOV = 4 es un valor de prueba pedido para estas dos unidades y no una regla definitiva.
+
 ## Tablero hexagonal del prototipo
 
 La primera implementación utiliza `HexGrid` para generar y almacenar una distribución rectangular configurable en filas y columnas, `HexGridLogic` para cálculos axiales puros, `HexBoardView` para dibujo e interacción, y `Main` para componer la vista y la interfaz temporal de depuración.
@@ -43,7 +47,7 @@ La escena usa una `Camera2D` para navegar por la vista del tablero. Al iniciar, 
 
 ## Límites actuales
 
-El proyecto contiene un prototipo de tablero con despliegue y selección temporal de dos unidades de prueba. No se implementan movimiento, combate, turnos completos, misiones ni multijugador. Las características y fases de juego descritas por el GDD son objetivos de diseño, no capacidades ya construidas.
+El proyecto contiene un prototipo de tablero con despliegue, selección y movimiento provisional de dos unidades de prueba. No se implementan combate, turnos completos, misiones ni multijugador. Las características y fases de juego descritas por el GDD son objetivos de diseño, no capacidades ya construidas.
 
 ## Decisiones técnicas pendientes
 

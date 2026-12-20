@@ -189,6 +189,8 @@ Copiar este bloque por tarea. Los criterios deben ser comprobables y derivarse d
 - Criterios de aceptación:
   - [x] HUD está en CanvasLayer y no comparte el zoom/desplazamiento de la cámara.
   - [x] Fichas usan los recursos proporcionados y tienen contorno/estado seleccionado.
+  - [x] Fichas y retratos muestran base circular blanca; el HUD usa un panel opaco.
+  - [x] Los recursos se organizan por fondo y tipo de unidad en `assets/images/`.
   - [ ] Verificar visualmente presentación y legibilidad en Godot.
 - Observaciones: Presentación provisional para las imágenes existentes.
 
@@ -216,3 +218,68 @@ Copiar este bloque por tarea. Los criterios deben ser comprobables y derivarse d
   - [x] Prueba dimensiones, determinismo, ocupación, límites y despliegue único.
   - [ ] Ejecutar pruebas en Godot 4.6.3 y registrar resultado.
 - Observaciones: La validación visual queda pendiente de disponer de una sesión interactiva de Godot.
+
+## Sprint 3 — Sistema de movimiento
+
+### S3-001 — Separar datos estáticos y estado de unidad
+
+- Sprint asociado: Sprint 3
+- Identificador de tarea: S3-001
+- Descripción: Mantener ficha configurable de unidad separada del estado desplegado de partida.
+- Prioridad: Alta
+- Estado: En validación
+- Criterios de aceptación:
+  - [x] `UnitDefinition` contiene ID, nombre, imagen, número de modelos y MOV.
+  - [x] El valor MOV inicial de ambas unidades de prueba es 4 y no se fija en los algoritmos.
+- Observaciones: MOV = 4 es temporal para pruebas; no modifica el GDD.
+
+### S3-002 — Calcular rutas y límites de movimiento
+
+- Sprint asociado: Sprint 3
+- Identificador de tarea: S3-002
+- Descripción: Buscar rutas de coste uniforme y validar ocupación y MOV.
+- Prioridad: Alta
+- Estado: En validación
+- Criterios de aceptación:
+  - [x] BFS devuelve ruta desde origen hasta destino evitando casillas bloqueadas.
+  - [x] El coste equivale a pasos entre centros; origen no consume MOV.
+  - [x] Rechaza destinos sin ruta o que superan MOV.
+- Observaciones: El buscador acepta un diccionario de casillas bloqueadas para admitir obstáculos transitables/no transitables en una fase futura.
+
+### S3-003 — Planificar movimiento individual por miniatura
+
+- Sprint asociado: Sprint 3
+- Identificador de tarea: S3-003
+- Descripción: Permitir destinos provisionales, selección de miniatura activa y rutas previas a confirmación.
+- Prioridad: Alta
+- Estado: En validación
+- Criterios de aceptación:
+  - [x] Retargeting recalcula siempre desde la posición original de la fase.
+  - [x] Se bloquean orígenes de otras miniaturas y destinos provisionales reservados.
+  - [x] Se presenta la ruta discontinua con destinos válidos e inválidos diferenciados.
+- Observaciones: Cada miniatura se planifica independientemente; no se introduce formación.
+
+### S3-004 — Confirmar movimiento por unidad
+
+- Sprint asociado: Sprint 3
+- Identificador de tarea: S3-004
+- Descripción: Confirmar posiciones provisionales de una unidad como una operación atómica.
+- Prioridad: Alta
+- Estado: En validación
+- Criterios de aceptación:
+  - [x] Actualiza coordenadas y ocupación real de las miniaturas al confirmar.
+  - [x] Permite confirmar sin mover miniaturas y bloquea una segunda confirmación.
+  - [x] El HUD informa MOV, miniatura activa y estado de cada miniatura.
+- Observaciones: No se inicia otra fase automáticamente.
+
+### S3-005 — Probar búsqueda y confirmación
+
+- Sprint asociado: Sprint 3
+- Identificador de tarea: S3-005
+- Descripción: Comprobar rutas, límite, ocupación, retargeting y confirmación con pruebas automatizadas.
+- Prioridad: Alta
+- Estado: En validación
+- Criterios de aceptación:
+  - [x] Las pruebas automatizadas de movimiento pasan en Godot 4.6.3.
+  - [ ] Comprobar interacciones visuales en ventana.
+- Observaciones: No se considera completado Sprint 3 hasta validar la presentación interactiva.

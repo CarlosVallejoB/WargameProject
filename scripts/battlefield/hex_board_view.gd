@@ -25,6 +25,9 @@ var preview_is_valid: bool = false
 var model_manager: UnitManager
 var selected_unit_id: String = ""
 var _token_views: Dictionary = {}
+var path_preview: Array[Vector2i] = []
+var path_preview_valid: bool = false
+var active_model_id: String = ""
 
 
 func setup(new_grid: HexGrid, new_hex_radius: float, new_visual_gap: float) -> void:
@@ -67,7 +70,7 @@ func _gui_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			_update_hover(event.position)
 			if has_hovered_cell:
-				var clicked_model := _model_at_position(event.position)
+				var clicked_model := model_manager.get_model_at(hovered_cell) if model_manager != null else null
 				if clicked_model != null:
 					model_selected.emit(clicked_model.model_id)
 					accept_event()
@@ -105,6 +108,7 @@ func _draw() -> void:
 		for corner in corners:
 			polygon.append(center + corner)
 		draw_colored_polygon(polygon, Color(0.2, 0.85, 0.35, 0.35) if preview_is_valid else Color(0.9, 0.2, 0.18, 0.4))
+	_draw_path_preview()
 
 
 func set_deployment_preview(cells: Array[Vector2i], is_valid: bool) -> void:
@@ -129,24 +133,35 @@ func refresh_models(manager: UnitManager, highlighted_unit_id: String = "") -> v
 			continue
 		var token := ModelTokenView.new()
 		add_child(token)
-		token.setup(model, unit.texture, hex_radius * 0.66, highlighted_unit_id == model.owner_unit_id)
+		token.setup(model, unit.texture, hex_radius * 0.66, highlighted_unit_id == model.owner_unit_id, active_model_id == model.model_id)
 		token.position = _grid_origin + HexGridLogic.axial_to_pixel(model.coordinates, hex_radius)
 		_token_views[model.model_id] = token
 
 
-func _model_at_position(local_position: Vector2) -> ModelData:
-	var closest: ModelData
-	var threshold := hex_radius * 0.55
-	var best_distance := threshold
-	if model_manager == null:
-		return null
-	for model in model_manager.get_all_models():
-		var point := _grid_origin + HexGridLogic.axial_to_pixel(model.coordinates, hex_radius)
-		var distance := local_position.distance_to(point)
-		if distance <= best_distance:
-			closest = model
-			best_distance = distance
-	return closest
+func set_path_preview(path: Array[Vector2i], is_valid: bool) -> void:
+	path_preview = path.duplicate()
+	path_preview_valid = is_valid
+	queue_redraw()
+
+
+func _draw_path_preview() -> void:
+	if path_preview.size() < 2:
+		return
+	var points := PackedVector2Array()
+	for coordinates in path_preview:
+		points.append(_grid_origin + HexGridLogic.axial_to_pixel(coordinates, hex_radius))
+	var path_color := Color(0.35, 1.0, 0.52, 0.9) if path_preview_valid else Color(1.0, 0.28, 0.2, 0.9)
+	for index in range(points.size() - 1):
+		var start := points[index]
+		var finish := points[index + 1]
+		var segment := finish - start
+		var length := segment.length()
+		var direction := segment / maxf(length, 0.001)
+		var dash_start := 0.0
+		while dash_start < length:
+			var dash_end := minf(dash_start + 9.0, length)
+			draw_line(start + direction * dash_start, start + direction * dash_end, path_color, 3.0, true)
+			dash_start += 15.0
 
 
 func _update_grid_origin() -> void:
