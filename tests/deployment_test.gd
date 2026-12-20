@@ -42,5 +42,12 @@ func _run() -> void:
 	assert(manager.get_all_models().size() == 3)
 	var outside_plan := deployer.plan_deployment(character, Vector2i(999, 999), grid, manager.occupied_cells)
 	assert(outside_plan.is_empty())
+	var main_scene: Variant = load("res://scenes/main/main.tscn").instantiate()
+	root.add_child(main_scene)
+	await process_frame
+	var hover_cells: Array[Vector2i] = main_scene._single_cell_array(Vector2i(1, 1))
+	main_scene.board_view.set_deployment_preview(hover_cells, false)
+	assert(main_scene.board_view.preview_cells == hover_cells)
+	main_scene.queue_free()
 	print("Deployment tests passed")
 	quit()

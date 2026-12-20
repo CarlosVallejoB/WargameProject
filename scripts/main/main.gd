@@ -154,11 +154,13 @@ func _on_cell_hover_changed(coordinates: Vector2i, is_over_cell: bool) -> void:
 	if deployment_phase and not battle_hud.selected_deploy_unit_id.is_empty() and is_over_cell:
 		var unit := unit_manager.get_unit(battle_hud.selected_deploy_unit_id)
 		var preview := unit_manager.deployment_manager.plan_deployment(unit, coordinates, grid, unit_manager.occupied_cells)
-		board_view.set_deployment_preview(preview if preview.size() == unit.model_count else [coordinates], preview.size() == unit.model_count)
+		var preview_cells: Array[Vector2i] = preview if preview.size() == unit.model_count else _single_cell_array(coordinates)
+		board_view.set_deployment_preview(preview_cells, preview.size() == unit.model_count)
 	elif not deployment_phase and not active_model_id.is_empty() and is_over_cell and movement_manager != null:
 		var path := movement_manager.preview_path(active_model_id, coordinates)
 		var path_valid := not path.is_empty()
-		board_view.set_deployment_preview(path if path_valid else [coordinates], path_valid)
+		var preview_cells: Array[Vector2i] = path if path_valid else _single_cell_array(coordinates)
+		board_view.set_deployment_preview(preview_cells, path_valid)
 		board_view.set_path_preview(path, path_valid)
 		battle_hud.set_active_model(active_model_id, maxi(path.size() - 1, 0))
 	else:
@@ -194,7 +196,7 @@ func _on_cell_selected(coordinates: Vector2i) -> void:
 			battle_hud.set_active_model(active_model_id, path.size() - 1)
 			battle_hud.set_message("")
 		else:
-			board_view.set_deployment_preview([coordinates], false)
+			board_view.set_deployment_preview(_single_cell_array(coordinates), false)
 			board_view.set_path_preview([], false)
 			battle_hud.set_message(movement_manager.last_error)
 		board_view.refresh_models(unit_manager, selection_manager.selected_unit_id)
@@ -266,3 +268,8 @@ func _update_distance_label() -> void:
 		distance_label.text = "Distancia: %d" % distance
 	else:
 		distance_label.text = "Distancia: —"
+
+
+func _single_cell_array(coordinates: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = [coordinates]
+	return cells
