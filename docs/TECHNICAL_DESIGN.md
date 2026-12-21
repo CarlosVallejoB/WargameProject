@@ -35,7 +35,9 @@ Las dos imágenes proporcionadas se cargan como recursos temporales para probar 
 
 ## Prototipo de movimiento (Sprint 3)
 
-`UnitDefinition` contiene los datos estáticos configurables de una unidad; `UnitData` mantiene su estado de partida y referencias a miniaturas. `HexPathfinder` implementa BFS determinista sobre la cuadrícula, con un diccionario de casillas bloqueadas como frontera para futuras reglas de transitabilidad. `MovementManager` conserva posiciones originales, destinos provisionales y reservas por miniatura; al confirmar una unidad actualiza coordenadas y ocupación de forma atómica. `HexBoardView` dibuja la ruta discontinua y `BattleHUD` presenta MOV, estado de miniaturas y confirmación. MOV = 4 es un valor de prueba pedido para estas dos unidades y no una regla definitiva.
+`UnitDefinition` contiene los datos estáticos configurables de una unidad; `UnitData` mantiene su estado de partida y referencias a miniaturas. `HexPathfinder` implementa BFS determinista de anclas de formación, aceptando una lista de offsets rígidos y casillas bloqueadas. Cada paso solo se admite si todas las miniaturas permanecen dentro del tablero y libres de bloqueos u otras unidades. `MovementManager` conserva el presupuesto acumulado, el camino confirmado y una previsualización independiente de las posiciones reales. Los clics aplican un tramo completo a todas las miniaturas; el botón del HUD finaliza el movimiento de la unidad. `HexBoardView` dibuja y desplaza visualmente la formación provisional, y `BattleHUD` presenta MOV restante y estado. MOV = 4 es un valor de prueba para estas unidades, no una regla definitiva.
+
+La formación rígida, la ausencia de rotación y la forma de limitar un cursor más allá del alcance son decisiones provisionales de este prototipo de Sprint 3. No cambian la decisión aún pendiente del GDD sobre el movimiento conjunto final. Los bloqueos se inyectan como coordenadas para poder probar obstáculos futuros sin implementar todavía el sistema de terreno.
 
 ## Tablero hexagonal del prototipo
 

@@ -16,8 +16,7 @@ var unit_manager: UnitManager
 var phase: String = "deployment"
 var selected_deploy_unit_id: String = ""
 var selected_unit_id: String = ""
-var active_model_id: String = ""
-var active_model_steps: int = 0
+var movement_spent: int = 0
 
 
 func _ready() -> void:
@@ -103,12 +102,11 @@ func refresh() -> void:
 		if selected_unit == null:
 			info_label.text = "Selecciona una unidad y una miniatura."
 			return
-		info_label.text = "%s · %d miniaturas · MOV %d" % [selected_unit.display_name, selected_unit.model_count, selected_unit.movement]
-		if not active_model_id.is_empty():
-			info_label.text += " · Miniatura activa: %d/%d pasos" % [active_model_steps, selected_unit.movement]
+		var remaining_movement := maxi(selected_unit.movement - movement_spent, 0)
+		info_label.text = "%s · %d miniaturas · MOV %d · restante %d" % [selected_unit.display_name, selected_unit.model_count, selected_unit.movement, remaining_movement]
+		info_label.text += "\nMovimiento completado." if selected_unit.movement_confirmed else "\nDesplazamiento acumulado: %d pasos." % movement_spent
 		for model in selected_unit.models:
-			var status_text := "movimiento planificado" if model.movement_status == "planned" else ("sin movimiento" if model.movement_status == "unchanged" else "pendiente")
-			info_label.text += "\n%s: %s" % [model.model_id.get_slice("_", model.model_id.get_slice_count("_") - 1), status_text]
+			info_label.text += "\nMiniatura %s: en formación" % model.model_id.get_slice("_", model.model_id.get_slice_count("_") - 1)
 		return
 	confirm_button.visible = false
 	if phase != "deployment" or unit_manager == null:
@@ -159,7 +157,6 @@ func _on_confirm_pressed() -> void:
 		confirm_movement_requested.emit(selected_unit_id)
 
 
-func set_active_model(model_id: String, steps: int = 0) -> void:
-	active_model_id = model_id
-	active_model_steps = steps
+func set_movement_progress(spent: int) -> void:
+	movement_spent = spent
 	refresh()

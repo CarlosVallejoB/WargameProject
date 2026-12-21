@@ -30,7 +30,6 @@ var unit_manager: UnitManager
 var selection_manager: SelectionManager
 var deployment_phase: bool = true
 var movement_manager: MovementManager
-var active_model_id: String = ""
 
 
 func _ready() -> void:
@@ -70,13 +69,10 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE and not deployment_phase:
 		selection_manager.clear()
-		active_model_id = ""
-		board_view.active_model_id = ""
-		board_view.set_deployment_preview([], false)
-		board_view.set_path_preview([], false)
+		movement_manager.clear_preview()
+		board_view.set_formation_preview("", [], [], false)
 		board_view.refresh_models(unit_manager)
 		battle_hud.set_phase("movement")
-		battle_hud.set_active_model("")
 		battle_hud.set_message("")
 		get_viewport().set_input_as_handled()
 		return
@@ -156,16 +152,16 @@ func _on_cell_hover_changed(coordinates: Vector2i, is_over_cell: bool) -> void:
 		var preview := unit_manager.deployment_manager.plan_deployment(unit, coordinates, grid, unit_manager.occupied_cells)
 		var preview_cells: Array[Vector2i] = preview if preview.size() == unit.model_count else _single_cell_array(coordinates)
 		board_view.set_deployment_preview(preview_cells, preview.size() == unit.model_count)
-	elif not deployment_phase and not active_model_id.is_empty() and is_over_cell and movement_manager != null:
-		var path := movement_manager.preview_path(active_model_id, coordinates)
-		var path_valid := not path.is_empty()
-		var preview_cells: Array[Vector2i] = path if path_valid else _single_cell_array(coordinates)
-		board_view.set_deployment_preview(preview_cells, path_valid)
-		board_view.set_path_preview(path, path_valid)
-		battle_hud.set_active_model(active_model_id, maxi(path.size() - 1, 0))
+	elif not deployment_phase and not selection_manager.selected_unit_id.is_empty() and is_over_cell and movement_manager != null:
+		var selected_unit := unit_manager.get_unit(selection_manager.selected_unit_id)
+		if selected_unit != null and not selected_unit.movement_confirmed:
+			var preview_valid := movement_manager.preview_move(selected_unit.unit_id, coordinates)
+			board_view.set_formation_preview(selected_unit.unit_id, movement_manager.preview_positions, movement_manager.preview_path, preview_valid)
+			battle_hud.set_movement_progress(movement_manager.get_movement_spent(selected_unit.unit_id))
 	else:
-		board_view.set_deployment_preview([], false)
-		board_view.set_path_preview([], false)
+		if movement_manager != null:
+			movement_manager.clear_preview()
+		board_view.set_formation_preview("", [], [], false)
 	_update_distance_label()
 
 
@@ -188,27 +184,26 @@ func _on_cell_selected(coordinates: Vector2i) -> void:
 				battle_hud.refresh()
 		else:
 			battle_hud.set_message(unit_manager.last_error)
-	elif not active_model_id.is_empty() and movement_manager != null:
-		if movement_manager.plan_move(active_model_id, coordinates):
-			var path := movement_manager.preview_path(active_model_id, coordinates)
-			board_view.set_deployment_preview(path, true)
-			board_view.set_path_preview(path, true)
-			battle_hud.set_active_model(active_model_id, path.size() - 1)
+	elif not selection_manager.selected_unit_id.is_empty() and movement_manager != null:
+		var unit_id := selection_manager.selected_unit_id
+		if movement_manager.apply_partial_move(unit_id, coordinates):
+			board_view.set_formation_preview(unit_id, _get_unit_positions(unit_id), movement_manager.get_confirmed_path(unit_id), true)
+			board_view.refresh_models(unit_manager, unit_id)
+			battle_hud.set_movement_progress(movement_manager.get_movement_spent(unit_id))
 			battle_hud.set_message("")
 		else:
-			board_view.set_deployment_preview(_single_cell_array(coordinates), false)
-			board_view.set_path_preview([], false)
-			battle_hud.set_message(movement_manager.last_error)
-		board_view.refresh_models(unit_manager, selection_manager.selected_unit_id)
+			var move_error := movement_manager.last_error
+			var selected_unit := unit_manager.get_unit(unit_id)
+			if selected_unit != null:
+				var preview_valid := movement_manager.preview_move(unit_id, coordinates)
+				board_view.set_formation_preview(unit_id, movement_manager.preview_positions, movement_manager.preview_path, preview_valid)
+			battle_hud.set_message(move_error)
 	else:
 		selection_manager.clear()
-		active_model_id = ""
-		board_view.active_model_id = ""
-		board_view.set_deployment_preview([], false)
-		board_view.set_path_preview([], false)
+		movement_manager.clear_preview()
+		board_view.set_formation_preview("", [], [], false)
 		board_view.refresh_models(unit_manager)
 		battle_hud.set_phase("movement")
-		battle_hud.set_active_model("")
 		battle_hud.set_message("")
 	_update_distance_label()
 
@@ -226,37 +221,35 @@ func _on_model_selected(model_id: String) -> void:
 	var model := unit_manager.get_model(model_id)
 	if model == null:
 		return
-	if active_model_id == model_id and movement_manager != null and model.movement_status == "planned":
-		if movement_manager.plan_move(model_id, model.movement_original):
-			board_view.set_deployment_preview([], false)
-			board_view.set_path_preview([], false)
-			board_view.refresh_models(unit_manager, selection_manager.selected_unit_id)
-			battle_hud.set_active_model(model_id, 0)
+	var current_unit_id := selection_manager.selected_unit_id
+	if movement_manager != null and current_unit_id == model.owner_unit_id and movement_manager.preview_unit_id == current_unit_id and movement_manager.preview_steps > 0:
+		if movement_manager.apply_partial_move(current_unit_id, board_view.hovered_cell):
+			board_view.set_formation_preview(current_unit_id, _get_unit_positions(current_unit_id), movement_manager.get_confirmed_path(current_unit_id), true)
+			board_view.refresh_models(unit_manager, current_unit_id)
+			battle_hud.set_movement_progress(movement_manager.get_movement_spent(current_unit_id))
+			battle_hud.set_message("")
 		return
-	var was_same_unit := selection_manager.selected_unit_id == model.owner_unit_id
+	var selected_unit_id := selection_manager.selected_unit_id
 	if not selection_manager.select_unit(model.owner_unit_id, unit_manager):
 		return
-	active_model_id = model_id if was_same_unit and not unit_manager.get_unit(model.owner_unit_id).movement_confirmed else ""
-	board_view.set_deployment_preview([], false)
-	board_view.set_path_preview([], false)
-	board_view.active_model_id = active_model_id
+	if selected_unit_id != model.owner_unit_id and movement_manager != null:
+		movement_manager.clear_preview()
+		board_view.set_formation_preview("", [], [], false)
 	board_view.refresh_models(unit_manager, selection_manager.selected_unit_id)
 	battle_hud.set_phase("movement", selection_manager.selected_unit_id)
-	battle_hud.set_active_model(active_model_id)
-	battle_hud.set_message("Selecciona una miniatura de esta unidad." if active_model_id.is_empty() else "")
+	if movement_manager != null:
+		battle_hud.set_movement_progress(movement_manager.get_movement_spent(model.owner_unit_id))
+	battle_hud.set_message("")
 
 
 func _on_confirm_movement_requested(unit_id: String) -> void:
 	if movement_manager == null:
 		return
 	if movement_manager.confirm_unit(unit_id):
-		active_model_id = ""
-		board_view.active_model_id = ""
-		board_view.set_deployment_preview([], false)
-		board_view.set_path_preview([], false)
+		board_view.set_formation_preview("", [], [], false)
 		board_view.refresh_models(unit_manager, unit_id)
 		battle_hud.set_phase("movement", unit_id)
-		battle_hud.set_active_model("")
+		battle_hud.set_movement_progress(movement_manager.get_movement_spent(unit_id))
 		battle_hud.set_message("Movimiento confirmado para esta unidad.")
 	else:
 		battle_hud.set_message(movement_manager.last_error)
@@ -273,3 +266,13 @@ func _update_distance_label() -> void:
 func _single_cell_array(coordinates: Vector2i) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = [coordinates]
 	return cells
+
+
+func _get_unit_positions(unit_id: String) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	var unit := unit_manager.get_unit(unit_id)
+	if unit == null:
+		return result
+	for model in unit.models:
+		result.append(model.coordinates)
+	return result

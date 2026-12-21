@@ -27,7 +27,8 @@ var selected_unit_id: String = ""
 var _token_views: Dictionary = {}
 var path_preview: Array[Vector2i] = []
 var path_preview_valid: bool = false
-var active_model_id: String = ""
+var formation_preview_positions: Dictionary = {}
+var formation_preview_unit_id: String = ""
 
 
 func setup(new_grid: HexGrid, new_hex_radius: float, new_visual_gap: float) -> void:
@@ -133,9 +134,32 @@ func refresh_models(manager: UnitManager, highlighted_unit_id: String = "") -> v
 			continue
 		var token := ModelTokenView.new()
 		add_child(token)
-		token.setup(model, unit.texture, hex_radius * 0.66, highlighted_unit_id == model.owner_unit_id, active_model_id == model.model_id)
-		token.position = _grid_origin + HexGridLogic.axial_to_pixel(model.coordinates, hex_radius)
+		token.setup(model, unit.texture, hex_radius * 0.66, highlighted_unit_id == model.owner_unit_id)
+		var visual_coordinates: Vector2i = formation_preview_positions.get(model.model_id, model.coordinates)
+		token.position = _grid_origin + HexGridLogic.axial_to_pixel(visual_coordinates, hex_radius)
 		_token_views[model.model_id] = token
+
+
+func set_formation_preview(unit_id: String, positions: Array[Vector2i], path: Array[Vector2i], is_valid: bool) -> void:
+	formation_preview_unit_id = unit_id
+	formation_preview_positions.clear()
+	if model_manager != null:
+		for model in model_manager.get_all_models():
+			var token: ModelTokenView = _token_views.get(model.model_id)
+			if token != null:
+				token.position = _grid_origin + HexGridLogic.axial_to_pixel(model.coordinates, hex_radius)
+		var unit := model_manager.get_unit(unit_id)
+		if unit != null and unit.models.size() == positions.size():
+			for index in range(unit.models.size()):
+				formation_preview_positions[unit.models[index].model_id] = positions[index]
+				var token: ModelTokenView = _token_views.get(unit.models[index].model_id)
+				if token != null:
+					token.position = _grid_origin + HexGridLogic.axial_to_pixel(positions[index], hex_radius)
+	preview_cells = positions.duplicate()
+	preview_is_valid = is_valid
+	path_preview = path.duplicate()
+	path_preview_valid = is_valid
+	queue_redraw()
 
 
 func set_path_preview(path: Array[Vector2i], is_valid: bool) -> void:

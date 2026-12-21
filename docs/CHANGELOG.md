@@ -19,6 +19,13 @@
 - Se incorporaron `UnitDefinition`, búsqueda BFS, planificación provisional por miniatura, visualización discontinua de rutas y confirmación atómica por unidad.
 - Se añadieron pruebas automatizadas para rutas, MOV, bloqueos, retargeting y confirmación. No se modificó el GDD ni se avanzó al Sprint 4.
 
+## Revisión de movimiento conjunto — Sprint 3
+
+- El movimiento provisional ahora selecciona y desplaza unidades completas como una formación rígida vinculada al cursor.
+- Los clics confirman tramos parciales con MOV acumulado; el botón del HUD finaliza la unidad.
+- BFS valida cada casilla de cada miniatura y limita la previsualización a formaciones alcanzables sin solapamiento.
+- Se actualizaron las pruebas para cubrir formación, acumulación de MOV, alcance y bloqueos.
+
 ## Preparación inicial del proyecto
 
 - Se configuró la escena principal y una resolución base de 1920 × 1080.

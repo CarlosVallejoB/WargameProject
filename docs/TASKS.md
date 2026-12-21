@@ -246,31 +246,32 @@ Copiar este bloque por tarea. Los criterios deben ser comprobables y derivarse d
   - [x] Rechaza destinos sin ruta o que superan MOV.
 - Observaciones: El buscador acepta un diccionario de casillas bloqueadas para admitir obstáculos transitables/no transitables en una fase futura.
 
-### S3-003 — Planificar movimiento individual por miniatura
+### S3-003 — Planificar movimiento conjunto de unidad
 
 - Sprint asociado: Sprint 3
 - Identificador de tarea: S3-003
-- Descripción: Permitir destinos provisionales, selección de miniatura activa y rutas previas a confirmación.
+- Descripción: Permitir la previsualización y el movimiento acumulativo de una unidad completa como formación rígida.
 - Prioridad: Alta
 - Estado: En validación
 - Criterios de aceptación:
-  - [x] Retargeting recalcula siempre desde la posición original de la fase.
-  - [x] Se bloquean orígenes de otras miniaturas y destinos provisionales reservados.
-  - [x] Se presenta la ruta discontinua con destinos válidos e inválidos diferenciados.
-- Observaciones: Cada miniatura se planifica independientemente; no se introduce formación.
+  - [x] Toda la formación sigue al cursor con offsets relativos constantes.
+  - [x] Las traslaciones parciales consumen un único presupuesto MOV acumulado.
+  - [x] El cursor más allá del alcance se limita a la posición válida más cercana alcanzable.
+  - [x] Se presenta el camino acumulado con una línea discontinua.
+- Observaciones: Revisión aprobada de Sprint 3: sustituye el movimiento individual por miniatura por movimiento conjunto sin rotación.
 
 ### S3-004 — Confirmar movimiento por unidad
 
 - Sprint asociado: Sprint 3
 - Identificador de tarea: S3-004
-- Descripción: Confirmar posiciones provisionales de una unidad como una operación atómica.
+- Descripción: Aplicar tramos provisionales al conjunto y permitir confirmación final de la unidad.
 - Prioridad: Alta
 - Estado: En validación
 - Criterios de aceptación:
-  - [x] Actualiza coordenadas y ocupación real de las miniaturas al confirmar.
-  - [x] Permite confirmar sin mover miniaturas y bloquea una segunda confirmación.
-  - [x] El HUD informa MOV, miniatura activa y estado de cada miniatura.
-- Observaciones: No se inicia otra fase automáticamente.
+  - [x] Cada clic aplica coordenadas y ocupación real a todas las miniaturas de la formación.
+  - [x] El MOV se acumula entre desplazamientos parciales y el HUD conserva el botón de finalización.
+  - [x] Confirmar sin desplazarse es posible y bloquea movimiento posterior.
+- Observaciones: No se inicia otra fase automáticamente; el movimiento es conjunto y sin rotación.
 
 ### S3-005 — Probar búsqueda y confirmación
 
